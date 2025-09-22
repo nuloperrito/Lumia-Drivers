@@ -1,0 +1,113 @@
+;/*++
+;
+;Copyright (c) 2011 by Qualcomm, Incorporated.  All Rights Reserved.
+;
+;Module Name:
+;    qcbattminiclass8994.INF
+;
+;Abstract:
+;    INF file for installing the QC Pmic Battery Miniclass Driver
+;--*/
+
+[Version]
+Signature   = "$Windows NT$"
+Class       = Battery
+ClassGuid   = {72631e54-78a4-11d0-bcf7-00aa00b7b32a}
+Provider    = %COMP%
+DriverVer   = 03/18/2021,1.0.1078.0056
+PnPLockdown = 1
+
+CatalogFile.NTarm   = qcbattminiclass8994.arm.cat
+CatalogFile.NTarm64 = qcbattminiclass8994.arm64.cat
+
+[SourceDisksNames]
+1 = %DiskId%
+
+[SourceDisksFiles.ARM]
+qcbattminiclass8994.sys = 1,arm
+
+[SourceDisksFiles.ARM64]
+qcbattminiclass8994.sys = 1,arm64
+
+[DestinationDirs]
+Drivers_Dir_A32 = 13,arm
+Drivers_Dir_A64 = 13,arm64
+
+[ControlFlags]
+ExcludeFromSelect = *
+
+;************************************************
+; qc pmic battery miniclass client driver Install Section
+;************************************************
+
+[Manufacturer]
+%COMP% = Qualcomm,NTarm,NTarm64
+
+[Qualcomm.NTarm]
+%DeviceDesc% = PMIC_Inst,ACPI\QCOM2452
+%DeviceDesc% = PMIC_Inst,ACPI\QCOM24C3
+
+[Qualcomm.NTarm64]
+%DeviceDesc% = PMIC_Inst,ACPI\QCOM2452
+%DeviceDesc% = PMIC_Inst,ACPI\QCOM24C3
+
+[PMIC_Inst.NTarm]
+Copyfiles   = Drivers_Dir_A32
+AddProperty = WDTFSOCDeviceCategory
+Reboot
+
+[PMIC_Inst.NTarm.HW]
+Addreg = BMINIACL
+
+[PMIC_Inst.NTarm.Services]
+AddService = qcbattminiclass,%SPSVCINST_ASSOCSERVICE%,PMIC_Service_Inst
+
+[PMIC_Inst.NTarm64]
+Copyfiles   = Drivers_Dir_A64
+AddProperty = WDTFSOCDeviceCategory
+Reboot
+
+[PMIC_Inst.NTarm64.HW]
+Addreg = BMINIACL
+
+[PMIC_Inst.NTarm64.Services]
+AddService = qcbattminiclass,%SPSVCINST_ASSOCSERVICE%,PMIC_Service_Inst.NTarm64
+
+[BMINIACL]
+HKR,, DeviceCharacteristics, 0x10001, 0x100
+
+[Drivers_Dir_A32]
+qcbattminiclass8994.sys
+
+[Drivers_Dir_A64]
+qcbattminiclass8994.sys
+
+[WDTFSOCDeviceCategory]
+{5D078032-6378-437B-8DA5-9B32B7CA3FDD}, 2, 7,, 0
+
+[PMIC_Service_Inst]
+DisplayName   = %PMICBatteryMiniclass.SvcDesc%
+ServiceType   = %SERVICE_KERNEL_DRIVER%
+StartType     = %SERVICE_DEMAND_START%
+ErrorControl  = %SERVICE_ERROR_NORMAL%
+ServiceBinary = %13%\arm\qcbattminiclass8994.sys
+
+[PMIC_Service_Inst.NTarm64]
+DisplayName   = %PMICBatteryMiniclass.SvcDesc%
+ServiceType   = %SERVICE_KERNEL_DRIVER%
+StartType     = %SERVICE_DEMAND_START%
+ErrorControl  = %SERVICE_ERROR_NORMAL%
+ServiceBinary = %13%\arm64\qcbattminiclass8994.sys
+
+[Strings]
+;Localizable Strings
+COMP                         = "Qualcomm Technologies, Inc."
+PMICBatteryMiniclass.SvcDesc = "Qualcomm PMIC Battery Miniclass Driver"
+DiskId                       = "Qualcomm PMIC Battery Miniclass Device Installation Disk"
+DeviceDesc                   = "Qualcomm PMIC Battery Miniclass Device"
+
+;Non-Localizable Strings
+SPSVCINST_ASSOCSERVICE       = 0x00000002
+SERVICE_KERNEL_DRIVER        = 1
+SERVICE_DEMAND_START         = 3
+SERVICE_ERROR_NORMAL         = 1

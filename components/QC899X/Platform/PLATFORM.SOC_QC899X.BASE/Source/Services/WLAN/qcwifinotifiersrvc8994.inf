@@ -1,0 +1,113 @@
+;
+; Copyright (C) 2012 Qualcomm Incorporated.
+; All Rights Reserved. Qualcomm Proprietary and Confidential.
+;
+; Module Name:
+;
+;    qcwifinotifiersrvc.inf
+;
+; Abstract:
+;
+;    Inf file for Qualcomm usermode Wifi Notifier Command Handler Service
+;
+[Version]
+Signature   = "$Windows NT$"
+Class       = SoftwareComponent
+ClassGuid   = {5c4c3332-344d-483c-8739-259e934c9cc8}
+Provider    = %QC%
+DriverVer   = 03/18/2021,1.0.1067.0000
+PnpLockdown = 1
+
+CatalogFile.NTarm   = qcwifinotifiersrvc8994.arm.cat
+CatalogFile.NTarm64 = qcwifinotifiersrvc8994.arm64.cat
+
+[DestinationDirs]
+Drivers_Dir_A32 = 13,arm
+Drivers_Dir_A64 = 13,arm64
+
+[SourceDisksNames]
+0 = "Disk"
+
+[SourceDisksFiles.ARM]
+qcwifinotifiersrvc8994.dll = 0,arm,
+LUVCR120.dll = 0,arm,
+
+[SourceDisksFiles.ARM64]
+qcwifinotifiersrvc8994.dll = 0,arm64,
+concrt140.dll = 0,arm64,
+msvcp140.dll = 0,arm64,
+vcruntime140.dll = 0,arm64,
+
+[Manufacturer]
+%QC% = QC,NTarm,NTarm64
+
+[QC.NTarm]
+%WLAN.DeviceDesc% = WLAN, SWC\VID_168C&PID_003E&SID_0001
+
+[QC.NTarm64]
+%WLAN.DeviceDesc% = WLAN, SWC\VID_168C&PID_003E&SID_0001
+
+[WLAN.NTarm]
+CopyFiles = Drivers_Dir_A32
+AddReg    = WifiNotifierSrvc_Reg, WifiNotifierSrvc_path_Reg
+
+[WLAN.NTarm64]
+CopyFiles = Drivers_Dir_A64
+AddReg    = WifiNotifierSrvc_Reg, WifiNotifierSrvc_path_Reg.NTarm64
+
+[WLAN.NTarm.Services]
+AddService = WifiNotifierSrvc,0x00000000,WifiNotifierSrvc_Service,
+
+[WLAN.NTarm64.Services]
+AddService = WifiNotifierSrvc,0x00000000,WifiNotifierSrvc_Service,
+
+;ServiceType = 0x110
+;A Win32 program that runs in a process by itself (like Type16) and that can interact with users.
+;StartType = 2 SERVICE_AUTO_START
+;A service started automatically by the service control manager during system startup.
+;ErrorControl = 1 SERVICE_ERROR_NORMAL
+;The startup program logs the error in the event log but continues the startup operation.
+
+[WifiNotifierSrvc_Service]
+DisplayName   = "WifiNotifierSrvc"
+Description   = "Qualcomm WifiNotifier Command Processor Service"
+ServiceType   = 0x110
+StartType     = 2
+ErrorControl  = 1
+ServiceBinary = "%%systemroot%%\system32\svchost.exe -k IhvSvcGrp"
+
+[WifiNotifierSrvc_Reg]
+HKLM, System\CurrentControlSet\Services\WifiNotifierSrvc           , DisplayName , %REG_SZ%       ,  "WifiNotifierSrvc"
+HKLM, System\CurrentControlSet\Services\WifiNotifierSrvc           , Description , %REG_SZ%       ,  "Qualcomm Wifi Notifier Command Processor Service"
+HKLM, System\CurrentControlSet\Services\WifiNotifierSrvc           , ObjectName  , %REG_SZ%       ,  "LocalSystem"
+HKLM, System\CurrentControlSet\Services\WifiNotifierSrvc           , ImagePath   , %REG_EXPAND_SZ%,  "%%systemroot%%\system32\svchost.exe -k IhvSvcGrp"
+HKLM, System\CurrentControlSet\Services\WifiNotifierSrvc           , Type        , %REG_DWORD%    ,  0x0110
+HKLM, System\CurrentControlSet\Services\WifiNotifierSrvc           , Start       , %REG_DWORD%    ,  0x0002
+HKLM, System\CurrentControlSet\Services\WifiNotifierSrvc           , ErrorControl, %REG_DWORD%    ,  0x0001
+HKLM, Software\Microsoft\Windows NT\CurrentVersion\Svchost     , IhvSvcGrp   , %REG_MULTI_SZ% ,  "WifiNotifierSrvc"
+
+[WifiNotifierSrvc_path_Reg]
+HKLM, System\CurrentControlSet\Services\WifiNotifierSrvc\Parameters, ServiceDll  , %REG_EXPAND_SZ%,  "%13%\arm\qcwifinotifiersrvc8994.dll"
+
+[WifiNotifierSrvc_path_Reg.NTarm64]
+HKLM, System\CurrentControlSet\Services\WifiNotifierSrvc\Parameters, ServiceDll  , %REG_EXPAND_SZ%,  "%13%\arm64\qcwifinotifiersrvc8994.dll"
+
+[Drivers_Dir_A32]
+qcwifinotifiersrvc8994.dll
+LUVCR120.dll
+
+[Drivers_Dir_A64]
+qcwifinotifiersrvc8994.dll
+concrt140.dll
+msvcp140.dll
+vcruntime140.dll
+
+[Strings]
+QC              = "Qualcomm Technologies, Inc."
+WLAN.DeviceDesc = "Qualcomm Wifi Notifier Command Processor Service"
+
+REG_SZ        = 0x00000000
+REG_MULTI_SZ  = 0x00010000
+REG_EXPAND_SZ = 0x00020000
+REG_DWORD     = 0x00010001
+REG_BINARY    = 0x00000001

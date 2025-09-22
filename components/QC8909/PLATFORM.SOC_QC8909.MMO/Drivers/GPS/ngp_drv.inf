@@ -1,0 +1,88 @@
+[Version]
+Signature="$Windows NT$"
+CatalogFile=ngp_drv.cat
+Class=SYSTEM
+ClassGuid={4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider=%ManufacturerName%
+DriverVer = 08/30/2016,20.28.19.0469
+
+[DestinationDirs]
+;12 == Windows\System32\Drivers\UMDF
+DefaultDestDir = 12,UMDF
+
+[SourceDisksNames]
+1 = %MediaDescription%,,,""
+
+[SourceDisksFiles]
+ngp_drv.dll=1,,
+LUVCR120.dll=1,,
+
+[Manufacturer]
+%ManufacturerName%=ngp_drv_Device,NTARM
+
+;*******************************
+; ngp_drv Install Section
+;*******************************
+
+[ngp_drv_Device.NTARM]
+%DevDesc%=ngp_drv_Inst, ACPI\QCOM24B4
+
+;---------------- copy files
+
+[ngp_drv_Inst.NT]
+CopyFiles=ngp_drvCopy
+AddReg=ngp_drvReg
+
+[ngp_drvCopy]
+ngp_drv.dll
+LUVCR120.dll
+
+[ngp_drv_Inst.NT.HW]
+AddReg=ngp_drv_SecurityAddReg
+
+;-------------- Service installation
+[ngp_drv_Inst.NT.Services]
+AddService = WUDFRd,0x000001fa,WUDFRD_ServiceInstall
+
+[ngp_drv_Inst.NT.CoInstallers]
+CopyFiles=ngp_drvCopy
+AddReg=CoInstallers_AddReg
+
+
+[WUDFRD_ServiceInstall]
+DisplayName   = %WudfRdDisplayName%
+ServiceType   = %SERVICE_KERNEL_DRIVER%
+StartType     = %SERVICE_DEMAND_START%
+ErrorControl  = %SERVICE_ERROR_NORMAL%
+ServiceBinary = %12%\WUDFRd.sys
+
+[ngp_drvReg]
+HKLM,"SOFTWARE\Microsoft\Windows NT\CurrentVersion\WUDF\Services\ngp_drv\Parameters",Dummy,0x00000000,"0"
+
+[CoInstallers_AddReg]
+HKR,,CoInstallers32,0x00010000,"WUDFCoinstaller.dll"
+
+;-------------- WDF specific section
+
+[ngp_drv_Inst.NT.Wdf]
+UmdfService              = ngp_drv, ngp_drv_Install
+UmdfServiceOrder         = ngp_drv
+UmdfDirectHardwareAccess = AllowDirectHardwareAccess
+UmdfFileObjectPolicy     = AllowNullAndUnknownFileObjects
+
+[ngp_drv_Install]
+UmdfLibraryVersion       = 2.0
+ServiceBinary            = %12%\UMDF\ngp_drv.dll
+
+[ngp_drv_SecurityAddReg]
+HKR,,DeviceCharacteristics,0x10001,0x00000100       ; FILE_DEVICE_SECURE_OPEN
+
+[Strings]
+MediaDescription         = "MMO ngp_drv Collection Installation Media"
+ManufacturerName         = "MMO"
+DevDesc                  = "MMO ngp_drv Collection"
+WudfRdDisplayName        = "Windows Driver Foundation - User-mode Driver Framework Reflector"
+
+SERVICE_KERNEL_DRIVER    = 1
+SERVICE_DEMAND_START     = 3
+SERVICE_ERROR_NORMAL     = 1

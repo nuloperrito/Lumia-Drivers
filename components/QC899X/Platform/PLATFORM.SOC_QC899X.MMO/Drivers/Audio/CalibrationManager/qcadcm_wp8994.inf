@@ -1,0 +1,115 @@
+;/*++
+;
+;Copyright (c) 2013 by Qualcomm, Incorporated.  All Rights Reserved.
+;
+;Module Name:
+;    qcadcm_wp.inf
+;
+;Abstract:
+;    INF file for installing the Driver Frameworks ADCM Driver
+;
+;--*/
+
+[Version]
+Signature   = "$Windows NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %QCOM%
+DriverVer   = 03/18/2021,1.0.1067.0000
+PnpLockDown = 1
+
+CatalogFile.NTarm   = qcadcm8994.arm.cat
+CatalogFile.NTarm64 = qcadcm8994.arm64.cat
+
+[DestinationDirs]
+Drivers_Dir_A32 = 13,arm
+Drivers_Dir_A64 = 13,arm64
+
+[SourceDisksNames]
+1 = %DiskId1%
+
+[SourceDisksFiles.ARM]
+qcadcm8994.sys = 1,arm
+
+[SourceDisksFiles.ARM64]
+qcadcm8994.sys = 1,arm64
+
+;*****************************************
+; Audio DSP and Calibration Manager (ADCM) Install Section
+;*****************************************
+
+[Manufacturer]
+%QCOM% = Standard,NTarm,NTarm64
+
+[Standard.NTarm]
+%ADCM.DeviceDesc% = ADCM_Device, SLM1\QCOM242D
+
+[Standard.NTarm64]
+%ADCM.DeviceDesc% = ADCM_Device, SLM1\QCOM242D
+
+[ADCM_Device.NTarm]
+CopyFiles   = Drivers_Dir_A32
+AddProperty = WDTFSOCDeviceCategory
+
+;-------------- Service installation
+[ADCM_Device.NTarm.Services]
+AddService = qcadcm,%SPSVCINST_ASSOCSERVICE%, ADCM_Service_Inst
+
+[ADCM_Device.NTarm64]
+CopyFiles   = Drivers_Dir_A64
+AddProperty = WDTFSOCDeviceCategory
+
+;-------------- Service installation
+[ADCM_Device.NTarm64.Services]
+AddService = qcadcm,%SPSVCINST_ASSOCSERVICE%, ADCM_Service_Inst.NTarm64
+
+[Drivers_Dir_A32]
+qcadcm8994.sys
+
+[Drivers_Dir_A64]
+qcadcm8994.sys
+
+[WDTFSOCDeviceCategory]
+{5D078032-6378-437B-8DA5-9B32B7CA3FDD}, 2, 7,, 1
+
+; -------------- ADCM driver install sections
+[ADCM_Service_Inst]
+DisplayName   = %ADCM.SvcDesc%
+ServiceType   = 1               ; SERVICE_KERNEL_DRIVER
+StartType     = 3               ; SERVICE_DEMAND_START
+ErrorControl  = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary = %13%\arm\qcadcm8994.sys
+;Tag            = 4
+;LoadOrderGroup = Extended Base
+Addreg        = ADCMReg_Service
+
+[ADCM_Service_Inst.NTarm64]
+DisplayName   = %ADCM.SvcDesc%
+ServiceType   = 1               ; SERVICE_KERNEL_DRIVER
+StartType     = 3               ; SERVICE_DEMAND_START
+ErrorControl  = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary = %13%\arm64\qcadcm8994.sys
+;Tag            = 4
+;LoadOrderGroup = Extended Base
+Addreg        = ADCMReg_Service
+
+[ADCMReg_Service]
+HKR,, SOSLog             ,, "FALSE"
+HKR,, EnableTxDataLogging,, "FALSE"
+HKR,, EnableRxDataLogging,, "FALSE"
+
+;[ADCM_Device.NT.Wdf]
+;KmdfService =  ADCM, ADCM_wdfsect
+;[ADCM_wdfsect]
+;KmdfLibraryVersion = 1.15
+
+[Strings]
+;Localizable Strings
+QCOM                   = "Qualcomm Technologies, Inc."
+StdMfg                 = "(Standard system devices)"
+DiskId1                = "ADCM Installation Disk"
+ADCM.DeviceDesc        = "Qualcomm(R) Aqstic(TM)"
+ADCM.SvcDesc           = "Qualcomm(R) Aqstic(TM)"
+
+;Non-Localizable Strings
+SPSVCINST_ASSOCSERVICE = 0x00000002
